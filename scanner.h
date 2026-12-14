@@ -11,8 +11,8 @@ public:
     using value_type = ValueT;
     using string_type = typename std::basic_string<value_type>;
     using view_type = typename std::basic_string_view<value_type>;
-    using size_type = typename string_type::size_type; /* size_t */
-    using cstr_type = typename string_type::const_pointer; /* const char* */
+    using size_type = typename string_type::size_type; /* eg. size_t */
+    using cstr_type = typename string_type::const_pointer; /* eg. const char* */
 
     static constexpr value_type null_value = value_type();
 
@@ -150,11 +150,13 @@ public:
             return rhs._scan != _scan || _i != rhs._i;
         }
 
+        // get the character at this iterator
         const value_type operator*() const
         {
             return get(_i);
         }
 
+        // checks if a sequence of text matches the text following this iterator 
         bool operator==(const view_type& sequence) const
         {
             for (size_type i = 0; i < sequence.size(); ++i)
@@ -168,6 +170,7 @@ public:
             return true;
         }
 
+        // Checks if the character at this iterator matches one of the characters in the character set
         bool operator[](view_type char_set)
         {
             value_type current = get(_i);
@@ -212,6 +215,8 @@ public:
             size_type line, column;
         };
 
+        // get the index, line and column info of this iterator
+        // Note: try to avoid duplicate calls of this method
         location get_location() const
         {
             size_type line, column;
@@ -285,6 +290,8 @@ public:
         return it;
     }
 
+    // skips the current character if it matches one of the characters in the character set
+    // returns true only if it matched
     bool skip_char(view_type char_set)
     {
         if (current()[char_set])
@@ -297,6 +304,8 @@ public:
         return false;
     }
 
+    // skip character if it is `c`
+    // returns true only if it matched
     bool skip_char(value_type c)
     {
         if (*current() == c)
@@ -309,6 +318,8 @@ public:
         return false;
     }
 
+    // skip over the current character if it falls within a range between c1 and c2
+    // returns true only if current character was in range
     bool skip_char(value_type c1, value_type c2)
     {
         value_type a = c1 < c2 ? c1 : c2;
@@ -324,6 +335,8 @@ public:
         return false;
     }
 
+    // skip any character (except for NUL) that falls outside the character set
+    // returns true if a character was skipped
     bool skip_char_outside(view_type char_set)
     {
         if (current() && !current()[char_set])
@@ -336,6 +349,8 @@ public:
         return false;
     }
 
+    // skip any character (except for NUL) that is not `c`
+    // returns true if a character was skipped
     bool skip_char_outside(value_type c)
     {
         if (current() && *current() != c)
@@ -348,6 +363,8 @@ public:
         return false;
     }
 
+    // skip any character (except for NUL) that falls outside the range between c1 and c2
+    // returns true if a character was skipped
     bool skip_char_outside(value_type c1, value_type c2)
     {
         value_type a = c1 < c2 ? c1 : c2;
@@ -363,6 +380,7 @@ public:
         return false;
     }
 
+    // skips a sequence of characters and returns true if that sequence was there
     bool skip_sequence(view_type sequence)
     {
         if (current() == sequence)
